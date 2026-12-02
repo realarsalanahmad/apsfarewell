@@ -488,13 +488,19 @@ async function handleStats(chatId) {
 
 async function handleMessage(msg) {
   const chatId = msg.chat.id;
-  if (msg.chat?.type !== 'private') {
-    return;
-  }
+  const isPrivate = msg.chat?.type === 'private';
   const fromUser = msg.from;
   const fromId = fromUser?.id;
   const fromUsername = fromUser?.username ? `@${fromUser.username}` : 'none';
-  const text = (msg.text || '').trim();
+  const rawText = (msg.text || '').trim();
+
+  // In groups/supergroups, ignore regular chat messages that aren't /commands
+  if (!isPrivate && !rawText.startsWith('/')) {
+    return;
+  }
+
+  // Strip @BotUsername from group commands like /pass@ziyadbrobot -> /pass
+  const text = rawText.replace(/^(\/[a-zA-Z0-9_]+)@[a-zA-Z0-9_]+/, '$1');
 
   if (!isAnyAuthorized(fromUser)) {
     await tgCall('sendMessage', {
@@ -515,7 +521,7 @@ async function handleMessage(msg) {
 
   try {
     if (!main) {
-      if (text.startsWith('/pass')) {
+      if (text === '/pass' || text.startsWith('/pass ')) {
         const note = text.replace(/^\/pass\s*/i, '').trim();
         await handleGenerateCode(chatId, fromUser, note);
       } else if (text === '/start' || text === '/help') {
@@ -558,27 +564,28 @@ async function handleMessage(msg) {
         parse_mode: 'HTML',
         reply_markup: mainMenuKeyboard(),
       });
+    } else if (text === '/passes') {
+      await handleListPasses(chatId);
+    } else if (text === '/codes') {
+      await handleListActiveCodes(chatId);
     } else if (
-      text.startsWith('/pass') ||
-      text.startsWith('/code') ||
-      text.startsWith('/gen')
+      text === '/pass' ||
+      text.startsWith('/pass ') ||
+      text === '/code' ||
+      text.startsWith('/code ') ||
+      text === '/gen' ||
+      text.startsWith('/gen ')
     ) {
-      if (text === '/passes') {
-        await handleListPasses(chatId);
-      } else if (text === '/codes') {
-        await handleListActiveCodes(chatId);
-      } else {
-        const note = text.replace(/^\/(pass|code|gen)\s*/i, '').trim();
-        await handleGenerateCode(chatId, fromUser, note);
-      }
-    } else if (text.startsWith('/find')) {
+      const note = text.replace(/^\/(pass|code|gen)\s*/i, '').trim();
+      await handleGenerateCode(chatId, fromUser, note);
+    } else if (text === '/find' || text.startsWith('/find ')) {
       const q = text.replace(/^\/find\s*/i, '').trim();
       await handleListPasses(chatId, q);
     } else if (text === '/stats') {
       await handleStats(chatId);
     } else if (text === '/admins') {
       await handleManageAdmins(chatId);
-    } else if (text.startsWith('/addadmin')) {
+    } else if (text === '/addadmin' || text.startsWith('/addadmin ')) {
       const target = normalizeHandle(text.replace(/^\/addadmin\s*/i, ''));
       if (!target) {
         await tgCall('sendMessage', {
@@ -611,7 +618,7 @@ async function handleMessage(msg) {
         parse_mode: 'HTML',
         reply_markup: mainMenuKeyboard(),
       });
-    } else if (text.startsWith('/removeadmin')) {
+    } else if (text === '/removeadmin' || text.startsWith('/removeadmin ')) {
       const target = normalizeHandle(text.replace(/^\/removeadmin\s*/i, ''));
       if (!target) {
         await tgCall('sendMessage', {
@@ -631,7 +638,7 @@ async function handleMessage(msg) {
         parse_mode: 'HTML',
         reply_markup: mainMenuKeyboard(),
       });
-    } else {
+    } else if (isPrivate) {
       await tgCall('sendMessage', {
         chat_id: chatId,
         text: 'Choose an admin action below:',
@@ -649,9 +656,7 @@ async function handleMessage(msg) {
 
 async function handleCallbackQuery(cq) {
   const chatId = cq.message?.chat?.id;
-  if (cq.message?.chat?.type !== 'private') {
-    return;
-  }
+  if (!chatId) return;
   const fromUser = cq.from;
   const data = cq.data || '';
 
