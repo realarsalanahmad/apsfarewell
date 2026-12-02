@@ -1,0 +1,306 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL HARDENED PRIMITIVES
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Whitelisted Organizer / Admin emails (must be email_verified == true)
+    function isOrganizerAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'arsbot200@gmail.com' ||
+        request.auth.token.email == 'aligarhpublicschoolsupport@gmail.com'
+      );
+    }
+
+    // Dedicated Telegram Admin Bot service login (Email/Password auth)
+    function isTelegramBot() {
+      return isSignedIn() && request.auth.token.email == 'aps-bot@apsfarewell.com';
+    }
+
+    function isAdminOrBot() {
+      return isOrganizerAdmin() || isTelegramBot();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSequentialPassId(id) {
+      return id is string && id.size() >= 14 && id.size() <= 18 && id.matches('^APSfarewell-[0-9]{2,6}$');
+    }
+
+    function isValidAnyPassId(id) {
+      return isValidSequentialPassId(id)
+        || (id is string && id.size() >= 8 && id.size() <= 32 && id.matches('^FW26-[A-Z0-9]{1,6}-[A-Z0-9]{4,8}$'));
+    }
+
+    function expectedPassId(n) {
+      return n < 10
+        ? 'APSfarewell-0' + string(n)
+        : 'APSfarewell-' + string(n);
+    }
+
+    function isValidCode(code) {
+      return code is string && code.size() >= 8 && code.size() <= 24 && code.matches('^[A-Z0-9]{8,24}$');
+    }
+
+    function isValidProofToken(token) {
+      return token is string && token.size() >= 12 && token.size() <= 32 && token.matches('^[A-Z0-9]{12,32}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS
+    // =========================================================================
+    function isValidCounter(data) {
+      return data.keys().hasAll(['lastNumber', 'lastPassId', 'updatedAt'])
+        && data.keys().hasOnly(['lastNumber', 'lastPassId', 'updatedAt'])
+        && data.lastNumber is int && data.lastNumber >= 1 && data.lastNumber <= 999999
+        && isValidSequentialPassId(data.lastPassId)
+        && data.lastPassId == expectedPassId(data.lastNumber)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNewPass(data, passIdParam) {
+      return data.keys().hasAll([
+          'passId', 'sequenceNumber', 'ownerId', 'name', 'roll', 'classSection',
+          'deliveryEmail', 'utr', 'verifyToken', 'amount', 'artIndex', 'emblemId',
+          'graffitiId', 'status', 'emailSent', 'checkedIn', 'checkedInAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'passId', 'sequenceNumber', 'ownerId', 'name', 'roll', 'classSection',
+          'deliveryEmail', 'utr', 'verifyToken', 'amount', 'artIndex', 'emblemId',
+          'graffitiId', 'status', 'emailSent', 'checkedIn', 'checkedInAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidSequentialPassId(data.passId)
+        && data.passId == passIdParam
+        && data.sequenceNumber is int && data.sequenceNumber >= 1 && data.sequenceNumber <= 999999
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.roll is string && data.roll.size() >= 1 && data.roll.size() <= 20
+        && data.classSection is string && data.classSection.size() >= 1 && data.classSection.size() <= 20
+        && data.deliveryEmail is string && data.deliveryEmail.size() >= 5 && data.deliveryEmail.size() <= 120
+        && isValidCode(data.utr)
+        && isValidProofToken(data.verifyToken)
+        && data.amount is number && data.amount == 1800
+        && data.artIndex is int && data.artIndex >= 0 && data.artIndex <= 15
+        && data.emblemId is string && data.emblemId.size() >= 1 && data.emblemId.size() <= 32 && data.emblemId.matches('^[a-z0-9_\\-]+$')
+        && data.graffitiId is string && data.graffitiId.size() >= 1 && data.graffitiId.size() <= 32 && data.graffitiId.matches('^[a-z0-9_\\-]+$')
+        && data.status == 'VERIFIED'
+        && data.emailSent == false
+        && data.checkedIn == false
+        && data.checkedInAt == null
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccessCode(data, codeParam) {
+      return data.keys().hasAll([
+          'code', 'amount', 'note', 'createdAt', 'expiresAt',
+          'used', 'usedBy', 'usedByEmail', 'usedByPassId', 'usedAt', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'code', 'amount', 'note', 'createdAt', 'expiresAt',
+          'used', 'usedBy', 'usedByEmail', 'usedByPassId', 'usedAt', 'createdBy'
+        ])
+        && isValidCode(data.code)
+        && data.code == codeParam
+        && data.amount is number && data.amount == 1800
+        && data.note is string && data.note.size() <= 160
+        && data.createdAt is timestamp
+        && data.expiresAt is timestamp
+        && data.used is bool
+        && (data.usedBy == null || isValidId(data.usedBy))
+        && (data.usedByEmail == null || (data.usedByEmail is string && data.usedByEmail.size() <= 120))
+        && (data.usedByPassId == null || isValidSequentialPassId(data.usedByPassId))
+        && (data.usedAt == null || data.usedAt is timestamp)
+        && data.createdBy is string && data.createdBy.size() <= 120;
+    }
+
+    function isValidPassProof(data, tokenParam) {
+      return data.keys().hasAll([
+          'verifyToken', 'passId', 'name', 'classSection', 'roll',
+          'amount', 'status', 'checkedIn', 'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'verifyToken', 'passId', 'name', 'classSection', 'roll',
+          'amount', 'status', 'checkedIn', 'issuedAt'
+        ])
+        && isValidProofToken(data.verifyToken)
+        && data.verifyToken == tokenParam
+        && isValidSequentialPassId(data.passId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.classSection is string && data.classSection.size() >= 1 && data.classSection.size() <= 20
+        && data.roll is string && data.roll.size() >= 1 && data.roll.size() <= 20
+        && data.amount is number && data.amount == 1800
+        && data.status == 'VERIFIED'
+        && data.checkedIn is bool
+        && data.issuedAt is timestamp;
+    }
+
+    // =========================================================================
+    // COLLECTION 1: /passes/{passId} (Strict Verified-Only Creation)
+    // =========================================================================
+    match /passes/{passId} {
+      allow get: if isAdminOrBot()
+        || (isVerifiedUser() && isValidAnyPassId(passId) && existing().ownerId == request.auth.uid);
+
+      allow list: if isAdminOrBot()
+        || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+
+      // Students can ONLY create a pass by atomically redeeming a valid,
+      // unused, unexpired 10-minute access code of ₹1,800.
+      allow create: if isVerifiedUser()
+        && isValidSequentialPassId(passId)
+        && isValidNewPass(incoming(), passId)
+        && passId == expectedPassId(incoming().sequenceNumber)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/counters/passSequence)
+        && getAfter(/databases/$(database)/documents/counters/passSequence).data.lastNumber == incoming().sequenceNumber
+        && getAfter(/databases/$(database)/documents/counters/passSequence).data.lastPassId == passId
+        && existsAfter(/databases/$(database)/documents/access_codes/$(incoming().utr))
+        && getAfter(/databases/$(database)/documents/access_codes/$(incoming().utr)).data.used == true
+        && getAfter(/databases/$(database)/documents/access_codes/$(incoming().utr)).data.usedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/access_codes/$(incoming().utr)).data.usedByPassId == passId
+        && getAfter(/databases/$(database)/documents/access_codes/$(incoming().utr)).data.amount == 1800;
+
+      // Only Organizer Admins or Telegram Bot can update (e.g. Gate Check-In)
+      allow update: if isAdminOrBot()
+        && isValidAnyPassId(passId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().passId == existing().passId
+        && incoming().utr == existing().utr
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isAdminOrBot() && isValidAnyPassId(passId);
+    }
+
+    // =========================================================================
+    // COLLECTION 2: /counters/{counterId} (Atomic Sequential Pass ID Counter)
+    // =========================================================================
+    match /counters/{counterId} {
+      allow get: if isVerifiedUser() && counterId == 'passSequence';
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && counterId == 'passSequence'
+        && isValidCounter(incoming())
+        && incoming().lastNumber == 1
+        && incoming().lastPassId == 'APSfarewell-01'
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/passes/APSfarewell-01)
+        && getAfter(/databases/$(database)/documents/passes/APSfarewell-01).data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/passes/APSfarewell-01).data.sequenceNumber == 1;
+
+      allow update: if isVerifiedUser()
+        && counterId == 'passSequence'
+        && isValidCounter(incoming())
+        && incoming().lastNumber == existing().lastNumber + 1
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastNumber', 'lastPassId', 'updatedAt'])
+        && existsAfter(/databases/$(database)/documents/passes/$(incoming().lastPassId))
+        && getAfter(/databases/$(database)/documents/passes/$(incoming().lastPassId)).data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/passes/$(incoming().lastPassId)).data.sequenceNumber == incoming().lastNumber;
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // COLLECTION 3: /access_codes/{code} (10-Min Single-Use Telegram Codes)
+    // =========================================================================
+    match /access_codes/{code} {
+      allow get: if (isVerifiedUser() || isAdminOrBot()) && isValidCode(code);
+      allow list: if isAdminOrBot();
+
+      allow create: if isAdminOrBot()
+        && isValidCode(code)
+        && isValidAccessCode(incoming(), code)
+        && incoming().used == false
+        && incoming().usedBy == null
+        && incoming().usedByEmail == null
+        && incoming().usedByPassId == null
+        && incoming().usedAt == null
+        && incoming().createdAt == request.time
+        && incoming().expiresAt > request.time;
+
+      allow update: if isAdminOrBot()
+        || (
+          isVerifiedUser()
+          && isValidCode(code)
+          && isValidAccessCode(incoming(), code)
+          && existing().used == false
+          && existing().expiresAt > request.time
+          && existing().amount == 1800
+          && incoming().code == existing().code
+          && incoming().amount == existing().amount
+          && incoming().note == existing().note
+          && incoming().createdAt == existing().createdAt
+          && incoming().expiresAt == existing().expiresAt
+          && incoming().createdBy == existing().createdBy
+          && incoming().used == true
+          && incoming().usedBy == request.auth.uid
+          && incoming().usedByEmail == request.auth.token.email
+          && incoming().usedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedBy', 'usedByEmail', 'usedByPassId', 'usedAt'])
+          && existsAfter(/databases/$(database)/documents/passes/$(incoming().usedByPassId))
+          && getAfter(/databases/$(database)/documents/passes/$(incoming().usedByPassId)).data.ownerId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/passes/$(incoming().usedByPassId)).data.utr == code
+          && getAfter(/databases/$(database)/documents/passes/$(incoming().usedByPassId)).data.amount == 1800
+          && getAfter(/databases/$(database)/documents/passes/$(incoming().usedByPassId)).data.status == 'VERIFIED'
+        );
+
+      allow delete: if isAdminOrBot() && isValidCode(code);
+    }
+
+    // =========================================================================
+    // COLLECTION 4: /pass_proofs/{token} (Zero-PII Scannable QR Proof)
+    // =========================================================================
+    match /pass_proofs/{token} {
+      allow get: if isValidProofToken(token);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidProofToken(token)
+        && isValidPassProof(incoming(), token)
+        && incoming().issuedAt == request.time
+        && incoming().checkedIn == false
+        && existsAfter(/databases/$(database)/documents/passes/$(incoming().passId))
+        && getAfter(/databases/$(database)/documents/passes/$(incoming().passId)).data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/passes/$(incoming().passId)).data.verifyToken == token
+        && getAfter(/databases/$(database)/documents/passes/$(incoming().passId)).data.status == 'VERIFIED'
+        && getAfter(/databases/$(database)/documents/passes/$(incoming().passId)).data.amount == 1800;
+
+      allow update: if isAdminOrBot()
+        && isValidProofToken(token)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['checkedIn']);
+
+      allow delete: if isAdminOrBot() && isValidProofToken(token);
+    }
+  }
+}

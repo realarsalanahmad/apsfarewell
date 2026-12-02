@@ -1,0 +1,330 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ===================================================================== */
+/* ARCHIVAL WARM CHAMPAGNE / LIMESTONE LIGHT MODE & VELVET OBSIDIAN DARK */
+/* ===================================================================== */
+:root {
+  --bg: #eae4da;
+  --surface: #f5f1e9;
+  --surface-2: #e3dcd0;
+  --border: #d4cab9;
+  --border-strong: #b9ac97;
+  --text: #1c1917;
+  --muted: #5c5349;
+  --btn-bg: #1c1917;
+  --btn-text: #f7f3eb;
+  --gold: #94661a;
+  --gold-bright: #b68129;
+  --header-glow: rgba(176, 127, 42, 0.16);
+  --lattice-dot: rgba(68, 56, 42, 0.14);
+  --card-shadow:
+    0 12px 32px -12px rgba(42, 33, 22, 0.12),
+    0 2px 6px -1px rgba(42, 33, 22, 0.05);
+}
+
+.dark {
+  --bg: #08080a;
+  --surface: #111114;
+  --surface-2: #18181d;
+  --border: #26262e;
+  --border-strong: #393944;
+  --text: #fafafa;
+  --muted: #9ca3af;
+  --btn-bg: #fafafa;
+  --btn-text: #09090b;
+  --gold: #e5c17b;
+  --gold-bright: #e5c17b;
+  --header-glow: rgba(229, 193, 123, 0.12);
+  --lattice-dot: rgba(255, 255, 255, 0.065);
+  --card-shadow:
+    0 20px 44px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.24s ease, color 0.24s ease;
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+
+/* ===================================================================== */
+/* CRISP ARCHITECTURAL BACKGROUND LAYERS (ZERO GLOW ORBS, PURE GPU)      */
+/* ===================================================================== */
+.backdrop-top-wash {
+  background-image: radial-gradient(
+    62% 260px at 50% 0%,
+    var(--header-glow) 0%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+}
+
+@keyframes slowRotateCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slowRotateCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.backdrop-spin-slow {
+  animation: slowRotateCW 140s linear infinite;
+  will-change: transform;
+}
+
+.backdrop-spin-reverse {
+  animation: slowRotateCCW 170s linear infinite;
+  will-change: transform;
+}
+
+.backdrop-lattice {
+  background-image: radial-gradient(var(--lattice-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(
+    ellipse 78% 72% at 50% 42%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.25) 65%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 78% 72% at 50% 42%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.25) 65%,
+    transparent 100%
+  );
+}
+
+.backdrop-grain {
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.dark .backdrop-grain {
+  opacity: 0.025;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-spin-slow,
+  .backdrop-spin-reverse {
+    animation: none;
+  }
+}
+
+/* ===================================================================== */
+/* TYPOGRAPHY & SURFACES                                                 */
+/* ===================================================================== */
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+}
+
+.surface-sub {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.input-clean {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.input-clean:hover {
+  border-color: var(--border-strong);
+}
+
+.input-clean:focus {
+  outline: none;
+  border-color: var(--gold);
+  background-color: var(--surface);
+}
+
+.input-clean::placeholder {
+  color: var(--muted);
+  opacity: 0.62;
+}
+
+.btn-primary {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: scale(0.985) translateY(0);
+}
+
+.btn-secondary {
+  background-color: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-secondary:hover {
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:active {
+  transform: scale(0.985);
+}
+
+/* ===================================================================== */
+/* STRICT 1.586:1 ISO BANK CARD RATIO + CONTAINER QUERY FLUID SCALING     */
+/* ===================================================================== */
+.atm-card-stage {
+  container-type: inline-size;
+  perspective: 1300px;
+  width: 100%;
+}
+
+.atm-matte-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.586 / 1;
+  background:
+    radial-gradient(120% 90% at 15% 10%, rgba(255, 255, 255, 0.055) 0%, transparent 55%),
+    radial-gradient(90% 80% at 88% 85%, rgba(229, 193, 123, 0.08) 0%, transparent 55%),
+    #121215;
+  border-radius: clamp(16px, 4.4cqw, 24px);
+  padding: clamp(15px, 5.4cqw, 28px);
+  color: #f8fafc;
+  box-shadow:
+    0 28px 60px -18px rgba(18, 15, 10, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.dark .atm-matte-card {
+  box-shadow:
+    0 28px 60px -18px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.atm-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.atm-cursor-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(255, 255, 255, 0.07),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.atm-matte-card:hover .atm-cursor-sheen {
+  opacity: 1;
+}
+
+/* Container-query fluid typography & element sizing inside 1.586:1 ATM Card */
+.atm-crest-size {
+  width: clamp(25px, 7.2cqw, 36px);
+  height: clamp(25px, 7.2cqw, 36px);
+}
+
+.atm-school-label {
+  font-size: clamp(7.5px, 2.1cqw, 10.5px);
+  letter-spacing: 0.22em;
+}
+
+.atm-farewell-title {
+  font-size: clamp(13.5px, 4.1cqw, 21px);
+  line-height: 1.05;
+}
+
+.atm-badge-valid {
+  font-size: clamp(7.5px, 1.9cqw, 9.5px);
+  padding: clamp(2.5px, 0.65cqw, 4px) clamp(7px, 1.9cqw, 10px);
+}
+
+.atm-emblem-size {
+  width: clamp(38px, 11.4cqw, 56px);
+  height: clamp(32px, 9.6cqw, 47px);
+}
+
+.atm-qr-frame {
+  width: clamp(70px, 21.8cqw, 108px);
+  height: clamp(70px, 21.8cqw, 108px);
+  padding: clamp(4.5px, 1.3cqw, 8px);
+  border-radius: clamp(8px, 2.2cqw, 12px);
+}
+
+.atm-micro-label {
+  font-size: clamp(7px, 1.85cqw, 9.5px);
+  letter-spacing: 0.18em;
+}
+
+.atm-pass-uid {
+  font-size: clamp(13px, 3.95cqw, 20px);
+  letter-spacing: 0.12em;
+}
+
+.atm-holder-name {
+  font-size: clamp(11.5px, 3.25cqw, 16px);
+  letter-spacing: 0.08em;
+}
+
+.atm-meta-val {
+  font-size: clamp(9.5px, 2.55cqw, 12.5px);
+}
+
+.atm-footer-micro {
+  font-size: clamp(7px, 1.8cqw, 9.5px);
+}
