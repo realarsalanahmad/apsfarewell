@@ -262,6 +262,13 @@ export default function App() {
     }, 2800);
   }, []);
 
+  useEffect(() => {
+    const qrPreload = new Image();
+    qrPreload.src = EVENT_CONFIG.paymentQrImageUrl;
+    const logoPreload = new Image();
+    logoPreload.src = SCHOOL_LOGO_URL;
+  }, []);
+
   // Subscribe to Firebase Auth state (or restore Demo Mode session)
   useEffect(() => {
     if (DEMO_AUTH_MODE) {
@@ -1720,6 +1727,8 @@ export default function App() {
                   <img
                     src={EVENT_CONFIG.paymentQrImageUrl}
                     alt={`Google Pay UPI QR Code — ${EVENT_CONFIG.payeeName}`}
+                    loading="eager"
+                    decoding="sync"
                     className="h-[204px] w-[204px] sm:h-[224px] sm:w-[224px] rounded-xl object-contain block"
                   />
                 </motion.div>
