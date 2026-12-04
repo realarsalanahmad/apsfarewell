@@ -51,7 +51,9 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg);
   color: var(--text);
-  transition: background-color 0.24s ease, color 0.24s ease;
+  transition:
+    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: hidden;
   min-height: 100dvh;
 }
@@ -66,6 +68,7 @@ body {
     transparent 100%
   );
   background-repeat: no-repeat;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes slowRotateCW {
@@ -116,10 +119,18 @@ body {
 .backdrop-grain {
   opacity: 0.032;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .backdrop-grain {
   opacity: 0.025;
+}
+
+.backdrop-svg-layer circle,
+.backdrop-svg-layer line,
+.backdrop-svg-layer rect,
+.backdrop-svg-layer path {
+  transition: stroke 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -145,18 +156,30 @@ body {
   background-color: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--card-shadow);
+  transition:
+    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .surface-sub {
   background-color: var(--surface-2);
   border: 1px solid var(--border);
+  transition:
+    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .input-clean {
   background-color: var(--bg);
   border: 1px solid var(--border);
   color: var(--text);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition:
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .input-clean:hover {
@@ -177,7 +200,11 @@ body {
 .btn-primary {
   background-color: var(--btn-bg);
   color: var(--btn-text);
-  transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-primary:hover {
@@ -194,8 +221,9 @@ body {
   color: var(--text);
   border: 1px solid var(--border);
   transition:
-    border-color 0.16s ease,
-    background-color 0.16s ease,
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

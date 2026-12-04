@@ -174,6 +174,7 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    root.style.colorScheme = darkMode ? 'dark' : 'light';
     try {
       localStorage.setItem(STORAGE_KEY_THEME, darkMode ? 'dark' : 'light');
     } catch {
@@ -983,6 +984,8 @@ export default function App() {
           backgroundColor: darkMode
             ? 'rgba(8, 8, 10, 0.62)'
             : 'rgba(234, 228, 218, 0.78)',
+          transition:
+            'background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
@@ -1083,18 +1086,39 @@ export default function App() {
                 </button>
               ))}
 
-            <button
-              onClick={() => setDarkMode(!darkMode)}
+            <motion.button
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setDarkMode((prev) => !prev)}
               type="button"
               aria-label="Toggle Light/Dark Mode"
-              className="btn-secondary inline-flex h-[36px] w-[36px] items-center justify-center rounded-xl shrink-0"
+              className="btn-secondary relative inline-flex h-[36px] w-[36px] items-center justify-center overflow-hidden rounded-xl shrink-0"
             >
-              {darkMode ? (
-                <Sun className="h-4 w-4 text-[var(--gold)]" />
-              ) : (
-                <Moon className="h-4 w-4 text-[var(--gold)]" />
-              )}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                {darkMode ? (
+                  <motion.span
+                    key="theme-sun"
+                    initial={{ opacity: 0, rotate: -45, scale: 0.65 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 45, scale: 0.65 }}
+                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                    className="flex items-center justify-center"
+                  >
+                    <Sun className="h-4 w-4 text-[var(--gold)]" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="theme-moon"
+                    initial={{ opacity: 0, rotate: 45, scale: 0.65 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: -45, scale: 0.65 }}
+                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                    className="flex items-center justify-center"
+                  >
+                    <Moon className="h-4 w-4 text-[var(--gold)]" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
           </div>
         </div>
       </header>
@@ -1732,7 +1756,7 @@ export default function App() {
                 <motion.div
                   whileHover={{ scale: 1.02 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  className="overflow-hidden rounded-2xl border-2 bg-white p-2.5 shadow-lg"
+                  className="overflow-hidden rounded-2xl border-2 bg-white p-3 shadow-lg"
                   style={{ borderColor: 'var(--gold)' }}
                 >
                   <img
@@ -1740,7 +1764,7 @@ export default function App() {
                     alt={`Google Pay UPI QR Code — ${EVENT_CONFIG.payeeName}`}
                     loading="eager"
                     decoding="sync"
-                    className="h-[204px] w-[204px] sm:h-[224px] sm:w-[224px] rounded-xl object-contain block"
+                    className="h-[208px] w-[208px] sm:h-[228px] sm:w-[228px] rounded-lg object-contain block"
                   />
                 </motion.div>
                 <p

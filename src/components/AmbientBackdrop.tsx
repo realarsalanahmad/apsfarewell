@@ -51,7 +51,7 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = ({ darkMode }) =>
       {/* 3. Crisp Architectural SVG Rings & Fine Corner Hairlines with Gentle Parallax */}
       <div
         ref={parallaxRef}
-        className="absolute inset-0 transition-transform duration-300 ease-out will-change-transform"
+        className="backdrop-svg-layer absolute inset-0 transition-transform duration-300 ease-out will-change-transform"
       >
         {/* Top-Right Geometric Crest Ring */}
         <svg
