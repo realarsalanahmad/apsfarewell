@@ -1341,18 +1341,29 @@ export default function App() {
 
                 <motion.p
                   variants={childFadeVariants}
-                  className="font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em] text-[var(--gold)]"
+                  className="font-mono-code text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.24em] text-[var(--gold)]"
                 >
-                  Class of 2026–27
+                  Aligarh Public School · Class of 2026–27
                 </motion.p>
 
                 <motion.h1
                   variants={childFadeVariants}
-                  className="font-editorial mt-2.5 text-[clamp(2.2rem,5.2vw,3.4rem)] font-bold leading-[1.06] tracking-tight"
+                  className="font-editorial mt-2.5 text-[clamp(2.45rem,5.8vw,3.65rem)] font-bold leading-[1.02] tracking-tight"
                   style={{ textWrap: 'balance' }}
                 >
-                  Aligarh Public School Farewell
+                  Farewell 2026–27
                 </motion.h1>
+
+                <motion.div
+                  variants={childFadeVariants}
+                  className="mt-2.5 flex items-center justify-center gap-2.5"
+                >
+                  <span className="h-px w-6 sm:w-8 bg-[var(--gold)]/50" />
+                  <span className="font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-[0.34em] text-[var(--gold)]">
+                    THE LAST CHAPTER
+                  </span>
+                  <span className="h-px w-6 sm:w-8 bg-[var(--gold)]/50" />
+                </motion.div>
 
                 <motion.p
                   variants={childFadeVariants}
