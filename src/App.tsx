@@ -264,8 +264,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const qrPreload = new Image();
-    qrPreload.src = EVENT_CONFIG.paymentQrImageUrl;
     const logoPreload = new Image();
     logoPreload.src = SCHOOL_LOGO_URL;
   }, []);
@@ -1748,23 +1746,18 @@ export default function App() {
                 </div>
               </div>
 
-              {/* GPay QR Code + WhatsApp Screenshot Instructions */}
-              <motion.div
-                variants={childFadeVariants}
-                className="mt-5 flex flex-col items-center"
-              >
+              {/* Synchronous Vector UPI QR Code + WhatsApp Screenshot Instructions */}
+              <div className="mt-5 flex flex-col items-center">
                 <motion.div
                   whileHover={{ scale: 1.02 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   className="overflow-hidden rounded-2xl border-2 bg-white p-3 shadow-lg"
                   style={{ borderColor: 'var(--gold)' }}
                 >
-                  <img
-                    src={EVENT_CONFIG.paymentQrImageUrl}
-                    alt={`Google Pay UPI QR Code — ${EVENT_CONFIG.payeeName}`}
-                    loading="eager"
-                    decoding="sync"
-                    className="h-[208px] w-[208px] sm:h-[228px] sm:w-[228px] rounded-lg object-contain block"
+                  <QRCodeView
+                    value={EVENT_CONFIG.paymentUpiUri}
+                    label={`Google Pay UPI QR Code — ${EVENT_CONFIG.payeeName}`}
+                    className="h-[208px] w-[208px] sm:h-[228px] sm:w-[228px] rounded-lg"
                   />
                 </motion.div>
                 <p
@@ -1855,7 +1848,7 @@ export default function App() {
                     <span>Open WhatsApp &amp; Send Screenshot</span>
                   </a>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Enter 10-Min Verification Code Form */}
               <form

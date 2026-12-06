@@ -1,5 +1,3 @@
-import gpayQrDataUri from './assets/gpay_qr_cropped.webp?inline';
-
 // Single source of truth for Farewell Pass fee & event details.
 export const PASS_AMOUNT_INR = 1800;
 
@@ -14,7 +12,7 @@ export const EVENT_CONFIG = {
   amount: PASS_AMOUNT_INR,
   formattedAmount: `₹${PASS_AMOUNT_INR.toLocaleString('en-IN')}`,
   upiId: 'alinaqui8@oksbi',
-  paymentQrImageUrl: gpayQrDataUri,
+  paymentUpiUri: `upi://pay?pa=alinaqui8@oksbi&pn=Naqui%20Ali&am=${PASS_AMOUNT_INR.toFixed(2)}&cu=INR&aid=uGICAgMDuzOHYNw`,
   payeeName: 'Naqui Ali',
   whatsappNumber: '919927788581',
   whatsappDisplay: '+91 99277 88581',
