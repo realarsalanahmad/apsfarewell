@@ -5,6 +5,8 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FileText,
@@ -98,6 +100,16 @@ interface PassProofRecord {
 interface PublicAttendee {
   name: string;
   classSection: string;
+}
+
+function getInitials(name: string): string {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'S';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function formatSequentialPassId(seq: number): string {
@@ -254,6 +266,7 @@ export default function App() {
   const [publicAttendees, setPublicAttendees] = useState<PublicAttendee[]>([]);
   const [totalJoined, setTotalJoined] = useState<number>(0);
   const [attendeesReady, setAttendeesReady] = useState<boolean>(false);
+  const [showAllAttendees, setShowAllAttendees] = useState<boolean>(false);
 
   // Modals
   const [lookupOpen, setLookupOpen] = useState<boolean>(false);
@@ -1414,12 +1427,12 @@ export default function App() {
                   variants={childFadeVariants}
                   whileHover={{ scale: 1.06, rotate: -3 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                  className="mb-5 cursor-pointer"
+                  className="mb-4 cursor-pointer"
                 >
                   <img
                     src={SCHOOL_LOGO_URL}
                     alt="Aligarh Public School Farewell Logo"
-                    className="h-28 w-28 sm:h-32 sm:w-32 object-contain drop-shadow-md"
+                    className="h-24 w-24 sm:h-28 sm:w-28 object-contain drop-shadow-md"
                   />
                 </motion.div>
 
@@ -1451,7 +1464,7 @@ export default function App() {
 
                 <motion.p
                   variants={childFadeVariants}
-                  className="mt-4 max-w-md text-[13.5px] sm:text-[15px] leading-relaxed"
+                  className="mt-3.5 max-w-md text-[13.5px] sm:text-[15px] leading-relaxed"
                   style={{ color: 'var(--muted)' }}
                 >
                   One final evening together — music, games, great dinner, and
@@ -1463,7 +1476,7 @@ export default function App() {
               {/* Clean Hairline Info Strip */}
               <motion.div
                 variants={childFadeVariants}
-                className="mt-8 grid grid-cols-3 divide-x border-y py-4 text-center"
+                className="mt-6 grid grid-cols-3 divide-x border-y py-3.5 text-center"
                 style={{ borderColor: 'var(--border)' }}
               >
                 <div className="px-2" style={{ borderColor: 'var(--border)' }}>
@@ -1510,7 +1523,7 @@ export default function App() {
                   <button
                     onClick={() => openPassInView(latestPass)}
                     type="button"
-                    className="surface-card mt-6 flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-transform active:scale-[0.99]"
+                    className="surface-card mt-5 flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-transform active:scale-[0.99]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Ticket className="h-4 w-4 shrink-0 text-[var(--gold)]" />
@@ -1539,7 +1552,7 @@ export default function App() {
                   disabled={signingIn}
                   type="button"
                   className={`btn-primary group ${
-                    latestPass ? 'mt-3' : 'mt-7'
+                    latestPass ? 'mt-3' : 'mt-6'
                   } flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold whitespace-nowrap disabled:opacity-60`}
                 >
                   <span>
@@ -1586,45 +1599,27 @@ export default function App() {
                     )}
                   </div>
                 )}
-
-                <p
-                  className="mt-5 text-center text-xs leading-relaxed"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  Support:{' '}
-                  <a
-                    href={`mailto:${EVENT_CONFIG.supportEmail}`}
-                    className="font-medium text-[var(--gold)] hover:underline"
-                  >
-                    {EVENT_CONFIG.supportEmail}
-                  </a>{' '}
-                  · WhatsApp{' '}
-                  <a
-                    href={`https://wa.me/${EVENT_CONFIG.whatsappNumber}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono-code font-medium text-[var(--gold)] hover:underline"
-                  >
-                    {EVENT_CONFIG.whatsappDisplay}
-                  </a>
-                </p>
               </motion.div>
 
-              {/* Verified Attendees Strip (Name + Class + Green Joined Tick Only) */}
+              {/* Verified Attendees Roster (Placed naturally above Support footer) */}
               {attendeesReady && (
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                  className="surface-card mt-7 rounded-2xl p-4 sm:p-5"
+                  className="surface-card mt-6 rounded-2xl overflow-hidden"
                 >
                   <div
-                    className="flex items-center justify-between gap-2 border-b pb-3"
+                    className="flex items-center justify-between gap-2 border-b px-4 py-3 sm:px-5"
                     style={{ borderColor: 'var(--border)' }}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Users className="h-4 w-4 shrink-0 text-[var(--gold)]" />
-                      <h2 className="text-xs sm:text-sm font-semibold tracking-tight truncate">
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                      </span>
+                      <Users className="h-3.5 w-3.5 shrink-0 text-[var(--gold)]" />
+                      <h2 className="text-xs sm:text-[13px] font-semibold tracking-tight truncate">
                         Joining for Farewell
                       </h2>
                     </div>
@@ -1635,33 +1630,67 @@ export default function App() {
                   </div>
 
                   {publicAttendees.length > 0 ? (
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[248px] overflow-y-auto pr-0.5">
-                      {publicAttendees.map((student, idx) => (
-                        <div
-                          key={`${student.name}-${student.classSection}-${idx}`}
-                          className="surface-sub flex items-center justify-between gap-2.5 rounded-xl px-3 py-2"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold">
-                              {student.name}
-                            </p>
-                            <p
-                              className="font-mono-code truncate text-[10.5px]"
-                              style={{ color: 'var(--muted)' }}
-                            >
-                              {student.classSection}
-                            </p>
+                    <div className="p-3 sm:p-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {(showAllAttendees
+                          ? publicAttendees
+                          : publicAttendees.slice(0, 6)
+                        ).map((student, idx) => (
+                          <div
+                            key={`${student.name}-${student.classSection}-${idx}`}
+                            className="flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2 transition-colors"
+                            style={{
+                              borderColor: 'var(--border)',
+                              backgroundColor: 'var(--bg)',
+                            }}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--gold)]/25 bg-[var(--gold)]/10 font-mono-code text-[10px] font-bold text-[var(--gold)]">
+                                {getInitials(student.name)}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold leading-tight">
+                                  {student.name}
+                                </p>
+                                <p
+                                  className="font-mono-code truncate text-[10px] mt-0.5"
+                                  style={{ color: 'var(--muted)' }}
+                                >
+                                  {student.classSection}
+                                </p>
+                              </div>
+                            </div>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                              <CheckCircle2 className="h-3 w-3 shrink-0" />
+                              <span>Joined</span>
+                            </span>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                            <span>Joined</span>
+                        ))}
+                      </div>
+
+                      {publicAttendees.length > 6 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAllAttendees((prev) => !prev)}
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[11.5px] font-medium transition-colors hover:bg-[var(--surface-2)]"
+                          style={{ color: 'var(--gold)' }}
+                        >
+                          <span>
+                            {showAllAttendees
+                              ? 'Show fewer classmates'
+                              : `Show all ${publicAttendees.length} classmates`}
                           </span>
-                        </div>
-                      ))}
+                          {showAllAttendees ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <p
-                      className="mt-3 text-center text-xs"
+                      className="px-4 py-5 text-center text-xs"
                       style={{ color: 'var(--muted)' }}
                     >
                       Be the first from Class of 2026–27 to reserve your official pass.
@@ -1669,6 +1698,30 @@ export default function App() {
                   )}
                 </motion.div>
               )}
+
+              {/* Support Footer cleanly anchored at the bottom */}
+              <motion.p
+                variants={childFadeVariants}
+                className="mt-6 text-center text-xs leading-relaxed"
+                style={{ color: 'var(--muted)' }}
+              >
+                Support:{' '}
+                <a
+                  href={`mailto:${EVENT_CONFIG.supportEmail}`}
+                  className="font-medium text-[var(--gold)] hover:underline"
+                >
+                  {EVENT_CONFIG.supportEmail}
+                </a>{' '}
+                · WhatsApp{' '}
+                <a
+                  href={`https://wa.me/${EVENT_CONFIG.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono-code font-medium text-[var(--gold)] hover:underline"
+                >
+                  {EVENT_CONFIG.whatsappDisplay}
+                </a>
+              </motion.p>
             </motion.section>
           )}
 
