@@ -300,7 +300,7 @@ export default function App() {
       }
 
       try {
-        const res = await fetch('/api/stats');
+        const res = await fetch('/api/stats', { cache: 'no-store' });
         if (!res.ok) return;
         const data = (await res.json()) as {
           ok?: boolean;

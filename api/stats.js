@@ -6,10 +6,10 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Edge cache briefly so homepage stays instant without hammering Firestore
+  // Keep browser fresh while briefly caching on Vercel Edge (10s)
   res.setHeader(
     'Cache-Control',
-    'public, s-maxage=15, stale-while-revalidate=45'
+    'public, max-age=0, must-revalidate, s-maxage=10, stale-while-revalidate=10'
   );
 
   try {
