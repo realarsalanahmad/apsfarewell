@@ -758,6 +758,24 @@ async function handleCallbackQuery(cq) {
   }
 }
 
+export async function getPublicAttendees() {
+  await ensureBotFirebaseAuth();
+  const snap = await getDocs(collection(db, 'passes'));
+  const attendees = snap.docs
+    .map((d) => d.data())
+    .filter((p) => p && p.status === 'VERIFIED' && p.name)
+    .sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt))
+    .map((p) => ({
+      name: String(p.name || '').trim().slice(0, 80),
+      classSection: String(p.classSection || '').trim().slice(0, 20),
+    }));
+
+  return {
+    totalJoined: attendees.length,
+    attendees,
+  };
+}
+
 export async function processTelegramUpdate(upd) {
   if (!upd || typeof upd !== 'object') return;
   if (upd.message) {

@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sun,
   Ticket,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -92,6 +93,11 @@ interface PassProofRecord {
   amount: number;
   status: string;
   checkedIn: boolean;
+}
+
+interface PublicAttendee {
+  name: string;
+  classSection: string;
 }
 
 function formatSequentialPassId(seq: number): string {
@@ -244,6 +250,11 @@ export default function App() {
   const [myPasses, setMyPasses] = useState<LivePassRecord[]>([]);
   const [passesLoaded, setPassesLoaded] = useState<boolean>(false);
 
+  // Public list of verified attendees (Name + Class only, zero PII)
+  const [publicAttendees, setPublicAttendees] = useState<PublicAttendee[]>([]);
+  const [totalJoined, setTotalJoined] = useState<number>(0);
+  const [attendeesReady, setAttendeesReady] = useState<boolean>(false);
+
   // Modals
   const [lookupOpen, setLookupOpen] = useState<boolean>(false);
   const [lookupQuery, setLookupQuery] = useState<string>('');
@@ -267,6 +278,57 @@ export default function App() {
     const logoPreload = new Image();
     logoPreload.src = SCHOOL_LOGO_URL;
   }, []);
+
+  // Load public verified attendees list (Name + Class only) for main screen
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAttendees = async () => {
+      if (DEMO_AUTH_MODE) {
+        const verified = getDemoPasses()
+          .filter((p) => p.status === 'VERIFIED')
+          .map((p) => ({
+            name: p.name,
+            classSection: p.cls,
+          }));
+        if (!cancelled) {
+          setPublicAttendees(verified);
+          setTotalJoined(verified.length);
+          setAttendeesReady(true);
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          totalJoined?: number;
+          attendees?: PublicAttendee[];
+        };
+        if (!cancelled && data?.ok && Array.isArray(data.attendees)) {
+          setPublicAttendees(data.attendees);
+          setTotalJoined(
+            typeof data.totalJoined === 'number'
+              ? data.totalJoined
+              : data.attendees.length
+          );
+          setAttendeesReady(true);
+        }
+      } catch {
+        // Silent fallback if /api/stats is unavailable locally
+      }
+    };
+
+    if (step === 0 || !attendeesReady) {
+      void loadAttendees();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [step, attendeesReady, myPasses.length]);
 
   // Subscribe to Firebase Auth state (or restore Demo Mode session)
   useEffect(() => {
@@ -1547,6 +1609,66 @@ export default function App() {
                   </a>
                 </p>
               </motion.div>
+
+              {/* Verified Attendees Strip (Name + Class + Green Joined Tick Only) */}
+              {attendeesReady && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  className="surface-card mt-7 rounded-2xl p-4 sm:p-5"
+                >
+                  <div
+                    className="flex items-center justify-between gap-2 border-b pb-3"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Users className="h-4 w-4 shrink-0 text-[var(--gold)]" />
+                      <h2 className="text-xs sm:text-sm font-semibold tracking-tight truncate">
+                        Joining for Farewell
+                      </h2>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3 w-3" />
+                      <span>{totalJoined} Joined</span>
+                    </span>
+                  </div>
+
+                  {publicAttendees.length > 0 ? (
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[248px] overflow-y-auto pr-0.5">
+                      {publicAttendees.map((student, idx) => (
+                        <div
+                          key={`${student.name}-${student.classSection}-${idx}`}
+                          className="surface-sub flex items-center justify-between gap-2.5 rounded-xl px-3 py-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold">
+                              {student.name}
+                            </p>
+                            <p
+                              className="font-mono-code truncate text-[10.5px]"
+                              style={{ color: 'var(--muted)' }}
+                            >
+                              {student.classSection}
+                            </p>
+                          </div>
+                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            <span>Joined</span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p
+                      className="mt-3 text-center text-xs"
+                      style={{ color: 'var(--muted)' }}
+                    >
+                      Be the first from Class of 2026–27 to reserve your official pass.
+                    </p>
+                  )}
+                </motion.div>
+              )}
             </motion.section>
           )}
 
